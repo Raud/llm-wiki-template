@@ -2,3 +2,6 @@
 # this is the standard backstop for any invocation that slips past them.
 __pycache__/
 *.pyc
+
+# Lint output describes the last run only and is rewritten on every run. It is a report, not content.
+wiki/logs/lint-report.json
