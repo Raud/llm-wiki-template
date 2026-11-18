@@ -41,11 +41,17 @@ The payoff is not that the agent knows more. The payoff is that you can tell wha
 today and a year from now. And when the base has no answer, the agent has to say "the base has nothing on this" instead of
 inventing something plausible.
 
+If the project lives in branches and versions, there is a second trap the linter cannot catch: a page describes **one
+state** of the subject — the state the wiki is aimed at. Otherwise you get a text where every citation opens and the
+state it describes never existed: the configuration from one branch, the flag from another. If your subject does not live
+like that, the rule stays silent. In detail — `AGENTS.md` §18.
+
 ## What it is good for
 
 - **Notes on books and lectures** — when you do not want to reread the source, but you do need to know where something was
   said.
-- **Project notes** where the number matters: who decided it, when, and on what grounds.
+- **Project notes** where the number matters: who decided it, when, and on what grounds — and which version of the project
+  says so.
 - **Debriefing interviews and calls**: who said what — with a citation, not a retelling from memory.
 - **Family and household knowledge**: recipes, "how we do it at home", the medicine cabinet, the garden, repairs.
 - **Research on a topic** assembled from articles and links: what the sources claim, and where they contradict each other.
