@@ -29,6 +29,12 @@ _Not initialized._ The language page content is written in. Service records stay
 
 _Not initialized._ Anything that must never be stored here. Delete this section if there is nothing to exclude.
 
+## Scope
+
+_Not initialized._ `null` if the subject has a single state. Otherwise the one state this wiki describes, as an
+immutable anchor a citation can point at — a commit, an edition number, a dated snapshot in `raw/` — never a branch
+name and never "latest". A page about another state carries `scope:` in its front-matter. See `AGENTS.md` §18.
+
 ## Knowledge boundary
 
 _Not initialized._ What the agent may use when the wiki itself is silent — see `AGENTS.md` §16.
@@ -53,6 +59,7 @@ the sources come from.
   "initialized": false,
   "content_language": null,
   "external_subject": "ask",
+  "scope": null,
   "pages_dir": "wiki/pages",
   "templates_dir": "wiki/templates",
   "citation": {

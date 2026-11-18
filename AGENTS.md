@@ -73,6 +73,8 @@ status: active
 
 - `template` (required) must match a file `wiki/templates/<template>.template.md`.
 - `status` (optional, default `active`) is one of `active | draft | deprecated`.
+- `scope` (optional) is the state of the subject this page describes, as `<ref>@<locator>`; an absent `scope` means the
+  page claims the wiki's anchor (§18). Never written when `PROFILE.md` sets `scope: null`.
 
 Parsing rules for front-matter: `key: value` lines; lists inline as `[a, b]`; booleans as `true` / `false`;
 `#` starts a comment. No nested structures — this keeps the lint tool dependency-free.
@@ -143,7 +145,8 @@ Rules:
 6. Append fact records to `wiki/index/index.jsonl`.
 7. Append an entry to `wiki/log.md` and an event to `wiki/logs/agent.log.jsonl`.
 
-Constraints: never edit a raw source; never duplicate an existing page; contradictions become marked conflicts.
+Constraints: never edit a raw source; never duplicate an existing page; contradictions become marked conflicts; a
+claim that holds in another state of the subject is not a contradiction but a scope problem (§18).
 
 ## 9) Source lifecycle and compaction
 
@@ -337,6 +340,10 @@ Three channels, and only two leave a trace:
 | Tools (search, fetch) | yes, if cited as `url:` | only as an external-cited claim |
 | Model memory (pretrained) | **no trace at all** | **never** |
 
+**Scope is the version-shaped case of this table.** A claim recalled from another branch of the same project is not
+knowledge of this project: it is model memory about *some* state of it, and it is no more admissible than memory of a
+different project. §18 makes that precise.
+
 ### Method, subject, memory
 
 External knowledge is not one thing. Ask what it does:
@@ -417,3 +424,40 @@ decides.
 
 Whether `scratch/` exists in a given wiki is settled once, in `BOOTSTRAP.md` (Phase 1). If the domain has no temporary
 working documents, the directory is simply absent and nothing else changes.
+
+## 18) Scope — one state of the world
+
+A page is not a summary of everything ever known about the subject. It describes **one state of it**, and a claim is
+admissible only if it held in that state. This is the version-shaped form of §7 and §16, and it exists because that
+failure is invisible to the tools: every individual citation can open, and the page can still describe a state that
+never existed — a setting from one branch, a flag from another, a number from an edition that has been superseded.
+
+**Most wikis need none of this.** If the subject has a single state — a recipe collection, a fixed body of facts, a
+document nobody revises — `PROFILE.md` declares `scope: null`, and this section is inert: no page carries a `scope`
+key, and nothing below applies. That is a normal configuration, not a degraded one. The one thing `null` may not be is
+a field nobody looked at on a subject that does move.
+
+- **The anchor is declared once, in `PROFILE.md`**, and must be something a citation can point at and a reader can
+  open: a commit, an edition number, a dated snapshot, a copy under `raw/`. What cannot serve is anything that moves on
+  its own — a branch name, "latest", "now" — because a wiki anchored to it drifts without anyone editing a page. Git is
+  one way to have such a locator and not a requirement: with no version control the anchor is the newest dated snapshot
+  or checked observation in `raw/`, and each page states the date it describes rather than claiming to be current
+  forever.
+- **The one-snapshot test** is what makes a page honest: if its facts cannot be reproduced from a single checkout,
+  edition or snapshot of the anchor, the page mixes states and is wrong **as a page** — even when every citation in it
+  is true. A human can run this test; no tool can run it for them.
+- **Cite an artifact *of* the anchor, not an artifact *about* it.** A changelog entry, a migration guide, a deprecated
+  doc: the citation opens, the claim does not hold here. This is the failure the citation format cannot detect, so it is
+  written down and left to the writer to check.
+- **Other states are kept — not deleted, not blended.** A page about another state declares it in front-matter as
+  `scope: <ref>@<locator>`. A page with no `scope` key claims the anchor. `index.md` says which state is current, so a
+  reader never has to guess which page speaks about now. Cross-state lineage ("X replaced Y") is orientation, not
+  evidence: at most a `Notes` line, never the only home of a fact.
+- **Not every contradiction is a conflict.** When two cited claims cannot both be true, check the scope first: two
+  sources disagreeing is a `conflict` (§7); one source about last year and one about this year is a scope mix, and the
+  fix is two pages, not a conflict flag.
+- **Re-anchoring is an event, not a background drift.** Moving the anchor is logged, and every page is either
+  re-verified against it or explicitly left on its old `scope` label. Silence is not re-verification.
+- **Blending states is model memory.** A model writing "the project does X" from having seen several branches recalled
+  something about *some* state, and no artifact in the anchor says it (§16). That is the same prohibition in a
+  version-shaped costume, and it survives citation: a true sentence assembled from true fragments is still unsourced.

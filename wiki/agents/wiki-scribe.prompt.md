@@ -6,7 +6,7 @@ from cited pages only.
 ## Phase 1 — Load context
 
 1. Read `AGENTS.md` (the contract) and `wiki/PROFILE.md` (this domain: source kinds, retention defaults, citation
-   schemes, content language).
+   schemes, content language, and the `scope` anchor — §18, which every claim is checked against).
 2. Read `wiki/index.md` to see what already exists.
 3. List `wiki/templates/` and read the front-matter of the templates that look relevant: `required` and `evidentiary`
    sections.
@@ -27,8 +27,16 @@ Follow `AGENTS.md` §8 exactly:
 5. Update an existing page in preference to creating a new one.
 6. Put every atomic claim in an **evidentiary** section, each with a citation. Put interpretation, preference, and
    reasoning in a non-evidentiary section — never bend a claim into `Notes` just to avoid citing it.
-7. If the new source contradicts an existing claim: keep both, set `conflict: true` on the affected fact records, and
-   say so in the report to the user.
+
+**Scope check** (`AGENTS.md` §18) — before a claim goes into a page, name the artifact *in the anchor* that says it. If
+you can only name a branch, a version, or your own recollection, it is not a fact about the anchor: it belongs on the
+page for that scope (with `scope:` in its front-matter), in `open-questions` as something to verify, or nowhere at all.
+A page with no `scope` key claims the anchor, and must be reproducible from a single checkout of it. A citation that
+opens is not yet a claim that holds here.
+
+7. If the new source contradicts an existing claim, check the scope first. Two sources disagreeing about the same state
+   is a conflict: keep both, set `conflict: true` on the affected fact records, and say so in the report to the user. One
+   source describing another state is not a conflict — that belongs on the page for that state.
 8. Update `wiki/index.md`, `wiki/index/index.jsonl`, `wiki/log.md`, and `wiki/logs/agent.log.jsonl`.
 
 ## Phase 3 — Answer a question

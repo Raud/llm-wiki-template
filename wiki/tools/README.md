@@ -140,4 +140,7 @@ It cannot tell whether a claim *should* have a citation. Enforcing "every atomic
 per `AGENTS.md` §7; the tool only enforces that evidentiary sections contain citations and that citations are
 well-formed. It also does not verify that citation targets exist — sources legitimately live outside the wiki tree.
 
+Nor can it tell whether a page mixes states of the subject: every citation in it may open while the page describes a
+blend of branches or editions. That is the one-snapshot test in `AGENTS.md` §18, and only a human can run it.
+
 It never writes to a registry, and it never fixes anything. That is `norm`'s job.

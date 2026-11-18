@@ -16,7 +16,7 @@ Work through the phases in order. Do not skip Phase 1, and do not skip Phase 4.
 
 This is a conversation, not a form. Ask in plain chat and wait for answers; do not proceed on guesses.
 
-Cover these seven things before writing the profile. The list is a **checklist, not a script** — work through it in
+Cover these eight things before writing the profile. The list is a **checklist, not a script** — work through it in
 whatever order the conversation goes:
 
 1. **Domain** — what is this wiki about, in a name and one sentence?
@@ -27,12 +27,17 @@ whatever order the conversation goes:
    - `axiomatize_remove` — normative notes whose content becomes policy
    - `archive` — worth storing, not worth working with
 4. **Content language** — in what language should page content be written? Service records stay English regardless.
-5. **Exclusions and boundary** — is there anything that must never be stored in this wiki? And when the wiki is silent,
+5. **What changes here.** — Ask whether the thing the wiki is about moves: a project in branches, a product in releases,
+   a document that keeps getting rewritten. "It does not move" is a complete answer — write `scope: null` and leave
+   `AGENTS.md` §18 alone. If it does move, do not ask how to pin a state: resolve that yourself and report one line —
+   the commit you pinned, or the date of the copy you asked them to put in `raw/`. Choosing the mechanism is your job;
+   the user only has to recognise what you fixed.
+6. **Exclusions and boundary** — is there anything that must never be stored in this wiki? And when the wiki is silent,
    may the agent use outside knowledge about the subject (`external_subject`): `forbidden`, `ask`, `labeled`, or
    `open`? Recommend `ask` and explain in one line what it means.
-6. **First item** — one real thing to ingest right now: paste text, give a file path, or describe it. The wiki must not
+7. **First item** — one real thing to ingest right now: paste text, give a file path, or describe it. The wiki must not
    ship empty.
-7. **Working scratch** — will there be temporary documents that need to survive between sessions but are not knowledge:
+8. **Working scratch** — will there be temporary documents that need to survive between sessions but are not knowledge:
    a fix plan, a breakdown of a bug, the plan of a large task? If yes, this wiki gets a `scratch/` directory, described
    in `AGENTS.md` §17. Say plainly what it is for: the agent can write there without citations or templates, nothing
    there is ever cited or counted as knowledge, and **it is not a second wiki**. If the user has no such documents, skip
@@ -69,6 +74,10 @@ Rewrite `wiki/PROFILE.md`:
   but keep `note` if any source lacks line numbers).
 - Set `external_subject` from the interview (see `AGENTS.md` §16). Recommend `ask` when the domain has spoilers or an
   experience the user is having first-hand; `labeled` for ordinary reference domains.
+- Set `scope` from the interview (`AGENTS.md` §18): `null` when the subject has a single state, otherwise
+  `{"ref": "<human-readable alias>", "anchor": "<immutable locator>", "as_of": "YYYY-MM-DD"}`. `anchor` is the field
+  that does the work — a commit SHA, an edition number, a dated snapshot in `raw/` — and `ref` is only its alias. If
+  the user names a branch, resolve it and tell them which commit you pinned.
 - Keep `template_gap_threshold` at 3 unless the user asks otherwise.
 - The JSON block must stay valid JSON — the lint tool parses it.
 
