@@ -37,6 +37,8 @@ only when an audit event in `wiki/logs/agent.log.jsonl` is wanted), then read `w
 - Fix **errors** first, then **warnings**.
 - When the report has a template-version or service-map warning, read `UPGRADE.md` and follow the migration section
   for the version the wiki is moving to. The linter detects the gap; it never applies the migration.
+- Treat `kernel-local-modification` as a review item, not an order to overwrite: compare the file with the template,
+  keep deliberate local patches, and report them. If a patch is generally useful, suggest moving it upstream.
 - If Python is unavailable, run the same checks by hand against the checklist in `wiki/tools/README.md`. The wiki must
   never depend on the lint tool being installed.
 - Do not "fix" a finding by deleting the page or the section that caused it. Fix the citation, fill the section, or

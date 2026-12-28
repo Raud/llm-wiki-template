@@ -1,6 +1,6 @@
 # Upgrading an existing wiki
 
-Current template version: **1.1.1**.
+Current template version: **1.1.2**.
 
 This file is for wikis created from an older copy of the template. A wiki initialized from the current template is
 already current and needs none of this.
@@ -16,8 +16,27 @@ shipped by the lint tool. It never edits anything; it only reports what is out o
 - `template-tools-old` — the wiki declares a newer template than its tools. Update `wiki/tools/` from the template.
 - `system-map-missing`, `system-map-no-meta`, `system-map-broken-link`, `system-map-incomplete` — the service map
   needs to be copied, tagged, repaired, or given links to the wiki's service files.
+- `kernel-local-modification`, `kernel-file-missing`, `kernel-manifest-missing`, `kernel-manifest-version`,
+  `kernel-manifest-invalid` — the kernel baseline check found a difference, or there is no usable baseline; see
+  "Local patches" below.
 
 `wiki/agents/wiki-keeper.prompt.md` tells the keeper to read this file when any of these warnings appears.
+
+## Local patches
+
+A live wiki may carry intentional local changes to kernel files, not just an older version. The version marker does
+not detect those. Before replacing any kernel file, compare the current file with the incoming template version; use
+`git diff` where possible, otherwise save a copy first. Do not treat "kernel" as "safe to overwrite".
+
+Since 1.1.2, `wiki/tools/TEMPLATE_MANIFEST.json` stores SHA-256 hashes of the kernel files: the contract, bootstrap,
+the two agent prompts, and the tools plus their README. It does not include READMEs, `UPGRADE.md`, `wiki/SYSTEM.md`
+(which has domain links), templates, or executables; differences there are expected. `wiki lint` reports
+`kernel-local-modification` for files that differ from the baseline, and `kernel-file-missing` /
+`kernel-manifest-*` when the baseline itself is incomplete. These are review warnings: a deliberate local patch is
+kept and, if it is generally useful, moved upstream. They are not an order to overwrite the file.
+
+Wikis older than 1.1.2 have no manifest, so their lint cannot detect local patches yet. For the first upgrade to
+1.1.2, compare by hand or with git before copying.
 
 ## Kernel and domain
 
@@ -84,6 +103,22 @@ Steps:
    template version now contains the same behavior; replace the locally patched lint rather than merging both.
 3. Run `wiki lint` (read-only by default). The version marker must now be 1.1.1 and the warnings clear.
 
+## 1.1.1 → 1.1.2 — kernel manifest and local-patch detection
+
+Adds `wiki/tools/TEMPLATE_MANIFEST.json` and the lint checks for local patches; no functional tool behavior changed.
+
+Steps:
+
+1. Before overwriting kernel files, record local modifications. A 1.1.1 wiki has no manifest yet: use `git diff` if
+   the wiki is versioned, otherwise make a copy of the kernel files; lint cannot detect patches before the manifest
+   exists.
+2. Copy `wiki/tools/wiki_lint.py`, add `wiki/tools/TEMPLATE_MANIFEST.json`, and bring `AGENTS.md`, the two agent
+   prompts, `wiki/tools/README.md`, and `UPGRADE.md` into sync. Link `TEMPLATE_MANIFEST.json` from `wiki/SYSTEM.md`
+   (the template map already does; keep the wiki's domain links).
+3. Re-apply any deliberate local patches. Run `wiki lint`; `kernel-local-modification` lists what still differs from
+   the template baseline. Review each file: keep intentional patches, remove ones now covered by the template, or
+   move a generally useful patch upstream. Expected version marker is 1.1.2.
+
 ## For template maintainers
 
 When releasing a template version:
@@ -92,3 +127,6 @@ When releasing a template version:
 2. Add a migration section here: what changed, exactly which files to copy, what not to overwrite, and any manual
    step the agent must make (for example, adding domain links to `wiki/SYSTEM.md`).
 3. Update `README.md` / `README.en.md` and the example branches only after the migration path is written.
+4. Refresh `wiki/tools/TEMPLATE_MANIFEST.json`: bump `template_version` and recompute the SHA-256 hashes of the
+   kernel files (the manifest does not hash itself). Run `wiki lint` on the template; it should report no kernel
+   warnings.
