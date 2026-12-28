@@ -27,8 +27,8 @@ A wiki that follows these three rules can be re-verified. A wiki that does not i
 
 | Agent | Prompt | Owns |
 |---|---|---|
-| `wiki-scribe` | `wiki/agents/wiki-scribe.prompt.md` | ingest, query, page writing, gap detection |
-| `wiki-keeper` | `wiki/agents/wiki-keeper.prompt.md` | lint, index integrity, cross-links, source compaction, template suggestions |
+| `wiki-scribe` | `wiki/agents/wiki-scribe.prompt.md` | ingest, query, page writing, tag assignment, gap detection |
+| `wiki-keeper` | `wiki/agents/wiki-keeper.prompt.md` | lint, index integrity, cross-links, tag hygiene, source compaction, template suggestions |
 
 ### Delegation
 
@@ -64,6 +64,7 @@ scratch/                        transient working documents — never evidence, 
 wiki/PROFILE.md                 domain profile — the only domain-specific file
 wiki/index.md                   curated catalog: grouping, order, one-line summaries
 wiki/log.md                     append-only human-readable timeline
+wiki/SYSTEM.md                  service map: links to the template's support files (not a page)
 wiki/pages/*.md                 pages — FLAT, no subdirectories
 wiki/templates/*.template.md    the template palette
 wiki/index/index.jsonl          fact registry
@@ -85,6 +86,11 @@ wiki/tools/                     launcher and tools (lint, norm)
 - Escalation: only past roughly 50–80 pages may one level of **subject-based** subdirectories be added
   (`pages/projects/`, `pages/team/`) — never template-based ones.
 
+`wiki/SYSTEM.md` is a service map, not a page: it carries the fixed `meta` tag and links the template's support
+files — contract, profile, agents, templates, tools, scripts and registries — so the support layer stays a single
+group beside the knowledge pages. It is never evidence and is outside the page checks. Keep its links current when
+service files are added or removed.
+
 ## 5) Page front-matter
 
 Every page starts with a restricted-YAML front-matter block:
@@ -100,9 +106,17 @@ status: active
 - `status` (optional, default `active`) is one of `active | draft | deprecated`.
 - `scope` (optional) is the state of the subject this page describes, as `<ref>@<locator>`; an absent `scope` means the
   page claims the wiki's anchor (§18). Never written when `PROFILE.md` sets `scope: null`.
+- `tags` (optional) is a list of subject slugs, written inline as `[vpn, telegram-proxy]`. Tags are navigation
+  metadata, not evidence: they need no citation and may be added, renamed, or merged as the wiki's subjects emerge.
+  A page may carry zero or more tags; tags cut across templates and do not replace cross-links between pages.
 
 Parsing rules for front-matter: `key: value` lines; lists inline as `[a, b]`; booleans as `true` / `false`;
 `#` starts a comment. No nested structures — this keeps the lint tool dependency-free.
+
+**Tags are emergent.** Do not ask for or predefine a subject vocabulary at bootstrap. Reuse an existing tag when a
+page belongs to that recurring subject; when a subject has formed across several pages, the tag may be introduced and
+applied to those earlier pages too. A tag should name a recurring subject, not a one-off attribute of a page. Use
+lowercase English slugs with hyphens; `meta` is reserved for the service layer and is never a page tag.
 
 ## 6) Templates
 
@@ -166,9 +180,11 @@ Rules:
 2. Decide retention for this source (see §9); default comes from `PROFILE.md`.
 3. Register the source in `wiki/index/sources.jsonl` with `status: active`.
 4. Update existing pages in preference to creating new ones.
-5. Update `wiki/index.md` (link + one-line summary).
-6. Append fact records to `wiki/index/index.jsonl`.
-7. Append an entry to `wiki/log.md` and an event to `wiki/logs/agent.log.jsonl`.
+5. Apply subject tags when they help (§5): reuse an existing tag, or backfill a tag once its subject has clearly
+   formed across pages. A page may have no tag, and a one-off attribute is not a tag.
+6. Update `wiki/index.md` (link + one-line summary).
+7. Append fact records to `wiki/index/index.jsonl`.
+8. Append an entry to `wiki/log.md` and an event to `wiki/logs/agent.log.jsonl`.
 
 Constraints: never edit a raw source; never duplicate an existing page; contradictions become marked conflicts; a
 claim that holds in another state of the subject is not a contradiction but a scope problem (§18).
@@ -322,7 +338,7 @@ on PATH can be a Microsoft Store stub, so the interpreter is probed rather than 
 in exactly one place).
 
 ```
-wiki lint                     read-only — structure, citations, index integrity, singletons, source queue, template gaps
+wiki lint                     read-only — structure, citations, index integrity, singletons, source queue, template gaps, tag summary
 wiki norm -w <targets>        mutating — canonicalize *.jsonl registries to one record per line
 wiki norm --check <targets>   read-only — exit 1 if any registry is not canonical
 ```
@@ -334,7 +350,8 @@ wiki norm --check <targets>   read-only — exit 1 if any registry is not canoni
 - Standalone (the tools are separate programs): `python wiki/tools/wiki_lint.py`, `python wiki/tools/wiki_norm.py`
 
 Configuration is read from `PROFILE.md` and from the template front-matter — the tools hardcode nothing about this
-domain. Lint output goes to `wiki/logs/lint-report.json`.
+domain. Lint output goes to `wiki/logs/lint-report.json`; its `tag_stats` section lists pages per tag, singleton tags
+and untagged pages, so the emergent subjects can be inspected without a separate graph tool.
 
 **Lint is optional.** The wiki must remain fully usable with an agent and markdown alone. If Python is missing, `lint`
 prints a message and exits 0; `norm` fails loudly, because it genuinely cannot work without Python.
