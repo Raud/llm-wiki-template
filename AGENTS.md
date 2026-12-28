@@ -1,6 +1,6 @@
 # AGENTS.md — Wiki Operating Contract
 
-<!-- template-version: 1.1.0 -->
+<!-- template-version: 1.1.1 -->
 
 This file is the domain-agnostic contract for this wiki. It never changes per domain.
 
@@ -359,6 +359,9 @@ and untagged pages, so the emergent subjects can be inspected without a separate
 and checks `wiki/SYSTEM.md`: it must exist, carry the `meta` tag, have no broken links, and link every service file
 under `wiki/agents/`, `wiki/templates/` and `wiki/tools/` (generated caches excluded). When the wiki lags the tools,
 follow `UPGRADE.md`.
+
+`lint` is read-only by default. `--log` opts in to appending a lint event to `wiki/logs/agent.log.jsonl`; `--no-log`
+remains accepted as a hidden compatibility flag.
 
 **Lint is optional.** The wiki must remain fully usable with an agent and markdown alone. If Python is missing, `lint`
 prints a message and exits 0; `norm` fails loudly, because it genuinely cannot work without Python.

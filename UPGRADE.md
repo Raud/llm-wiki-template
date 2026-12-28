@@ -1,6 +1,6 @@
 # Upgrading an existing wiki
 
-Current template version: **1.1.0**.
+Current template version: **1.1.1**.
 
 This file is for wikis created from an older copy of the template. A wiki initialized from the current template is
 already current and needs none of this.
@@ -58,8 +58,31 @@ Steps:
    page may remain untagged, a tag must not be created for a one-off attribute, and `meta` is never a page tag. Use
    `tag_stats` in the lint report to see pages per tag, singleton tags, and untagged pages. For examples of the result,
    see the `example/books` and `example/it-infra` branches.
-5. Run `wiki lint`. Clear the version and service-map warnings. A wiki is current when `AGENTS.md` declares 1.1.0 and
-   the tools report the same version.
+5. Run `wiki lint`. Clear the version and service-map warnings. At the end of this section `AGENTS.md` declares
+   1.1.0; if the tools are newer, continue with the next section.
+
+## 1.1.0 → 1.1.1 — lint read-only by default, optional-section count, Open Questions columns
+
+Kernel bug fixes; no new files.
+
+- `wiki/tools/wiki_lint.py` is read-only by default again. `--log` opts in to appending an event to
+  `wiki/logs/agent.log.jsonl`; `--no-log` remains as a hidden compatibility flag. This makes the behavior match the
+  contract and the tools README.
+- The optional-section count now notices optional sections that contain content, so a filled `Sources` (runbook) or
+  `Notes` (reference) is no longer reported as "never filled". False `demote-section` suggestions disappear.
+- `wiki/agents/wiki-scribe.prompt.md` now names the five Open Questions columns
+  `Detected | Category | Question | Source | Status`, matching `wiki/templates/open-questions.template.md`.
+- `AGENTS.md`, `wiki/tools/README.md`, and `wiki/agents/wiki-keeper.prompt.md` document the read-only default and
+  `--log`.
+
+Steps:
+
+1. Replace `wiki/tools/wiki_lint.py` with the current template's version. Bring in `AGENTS.md`,
+   `wiki/agents/wiki-scribe.prompt.md`, `wiki/agents/wiki-keeper.prompt.md`, and `wiki/tools/README.md` if you keep
+   those files in sync. `UPGRADE.md` and the READMEs are documentation.
+2. Keep domain-specific files. If this wiki already has local fixes for `--log` or the optional-section count, the
+   template version now contains the same behavior; replace the locally patched lint rather than merging both.
+3. Run `wiki lint` (read-only by default). The version marker must now be 1.1.1 and the warnings clear.
 
 ## For template maintainers
 
