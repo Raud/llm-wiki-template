@@ -12,6 +12,7 @@ knowledge pages.
 
 - [AGENTS.md](../AGENTS.md) — the domain-agnostic operating contract.
 - [BOOTSTRAP.md](../BOOTSTRAP.md) — the initialization prompt.
+- [UPGRADE.md](../UPGRADE.md) — how older wikis move to the current template version.
 - [README.md](../README.md) and [README.en.md](../README.en.md) — the overview in Russian and English.
 - [LICENSE](../LICENSE).
 
