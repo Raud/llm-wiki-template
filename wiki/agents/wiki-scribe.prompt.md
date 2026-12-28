@@ -63,7 +63,8 @@ opens is not yet a claim that holds here.
 Two different gaps, two different places:
 
 - **Knowledge gap** — the wiki does not know something. Add a row to the singleton `wiki/pages/open-questions.md`:
-  `Detected | Category | Question | Status`. Check for a duplicate row first; if one exists, leave it alone.
+  `Detected | Category | Question | Source | Status` (five columns, matching the template). Check for a duplicate row
+  first; if one exists, leave it alone.
 - **Template gap** — you needed a section the template does not have, **or you had to drop a claim because no section
   could hold it**. A dropped claim is a direct knowledge loss, so this is the more serious of the two. Report it to the
   user in your summary; the `wiki-keeper` agent collects these across pages and decides when the threshold is crossed

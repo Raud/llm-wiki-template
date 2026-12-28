@@ -5,7 +5,7 @@ tool are separate programs rather than one program with a `--fix` flag.
 
 | Tool | Role | Mutates? |
 |---|---|---|
-| `wiki_lint.py` | checker: structure, citations, index integrity, singletons, source queue, template gaps | no |
+| `wiki_lint.py` | checker: structure, citations, index integrity, singletons, source queue, template gaps | no (opt-in audit event with `--log`) |
 | `wiki_norm.py` | formatter: canonicalize `*.jsonl` registries to one record per line | yes, with `-w` |
 
 Both are **optional**. The wiki must stay fully usable with an agent and markdown alone; these tools are a verification
@@ -16,9 +16,13 @@ without it, so it fails loudly.
 
 ```
 wiki lint                          # read-only
+wiki lint --log                    # also append a lint event to wiki/logs/agent.log.jsonl
 wiki norm -w wiki/index            # canonicalize every registry in the directory
 wiki norm --check wiki/index       # CI: exit 1 if anything is not canonical
 ```
+
+`lint` is read-only by default. `--log` appends one event to `wiki/logs/agent.log.jsonl`; `--no-log` is still
+accepted as a hidden compatibility flag and suppresses that write.
 
 Targets may be files or directories; directories are searched one level deep, never recursively, and a directory with
 no registries is an error rather than a silent no-op — silence would make `--check` a useless gate. Prefer
