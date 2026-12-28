@@ -153,7 +153,8 @@ caches excluded). Missing or unlinked files are warnings.
 **Kernel baseline** — `wiki/tools/TEMPLATE_MANIFEST.json` records the template version and SHA-256 hashes of the
 kernel files (contract, bootstrap, prompts, tools and their README; not documentation, `SYSTEM.md`, templates, or
 executables). Lint reports `kernel-local-modification`, `kernel-file-missing`, and manifest version/shape problems as
-warnings. A local patch is a reviewable exception, not something the tool should overwrite.
+warnings. Hashes are computed on canonical text, with CRLF normalized to LF, so a normal checkout cannot look like a
+local patch. A local patch is a reviewable exception, not something the tool should overwrite.
 
 ## What `lint` deliberately does not do
 

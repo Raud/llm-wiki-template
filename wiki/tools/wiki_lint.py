@@ -45,7 +45,7 @@ PLACEHOLDER_RE = re.compile(r"<[^<>\n]*>")
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)")
 TAG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SERVICE_TAG = "meta"
-TEMPLATE_VERSION = "1.1.2"
+TEMPLATE_VERSION = "1.1.3"
 VERSION_MARKER_RE = re.compile(r"<!--\s*template-version:\s*([0-9]+(?:\.[0-9]+)*)\s*-->")
 BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 FILE_CITATION_RE = re.compile(r"(?<![\w:/.-])([A-Za-z0-9_][A-Za-z0-9_./-]*:\d+(?:-\d+)?)")
@@ -557,11 +557,11 @@ def check_system_map(findings):
 
 
 def file_sha256(path):
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(65536), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    data = path.read_bytes()
+    if b"\0" not in data:
+        # Git line-ending normalization must not look like a local patch.
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def check_kernel_manifest(findings):
