@@ -138,6 +138,14 @@ compaction mechanism and never count as template gaps.
 singleton tags, and untagged pages. Malformed tag values and the reserved `meta` tag on a page are warnings. Tags are
 advisory navigation metadata: the tool never requires a page to have one and never invents a subject vocabulary.
 
+**Template version** — the tool carries a `TEMPLATE_VERSION` constant. It compares it with the
+`<!-- template-version: X.Y.Z -->` marker at the top of `AGENTS.md`. A wiki older than the tools gets a warning
+pointing at `UPGRADE.md`; a wiki newer than its tools gets a warning to update `wiki/tools/`.
+
+**Service map** — `wiki/SYSTEM.md` must exist, carry `tags: [meta]`, have no broken relative links, and link every
+file under `wiki/agents/` (`*.md`), `wiki/templates/` (`*.template.md`) and `wiki/tools/` (hidden files and generated
+caches excluded). Missing or unlinked files are warnings.
+
 ## What `lint` deliberately does not do
 
 It cannot tell whether a claim *should* have a citation. Enforcing "every atomic claim is cited" is the agent's job,

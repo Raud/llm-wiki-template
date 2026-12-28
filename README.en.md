@@ -157,6 +157,16 @@ file changes per domain — `wiki/PROFILE.md`.
 
 After that the loop is simple: drop a source into `raw/` → "ingest this" → ask something → durable answers become pages.
 
+## Upgrading an existing wiki
+
+The template is versioned: the version is recorded in `AGENTS.md` and checked by the linter against the version of the
+tools. If the wiki is older than the tools, `wiki lint` reports a warning, and the keeper agent sees it too. What
+changed and which files to bring in is written in [UPGRADE.md](UPGRADE.md).
+
+Do not copy the whole template over a live wiki: bring in only the kernel files named for the target version, and do
+not overwrite `wiki/PROFILE.md`, pages, `raw/`, registries, templates, or domain scripts. A wiki created from the
+current template is already current.
+
 ## What lives where
 
 ```
@@ -170,6 +180,7 @@ wiki/index/              registries: facts, sources, compaction decisions (one r
 wiki/tools/              launcher and tools: lint (checker) and norm (formatter)
 AGENTS.md                operating contract (domain-agnostic, never edited per domain)
 BOOTSTRAP.md             the initialization prompt
+UPGRADE.md               how an older wiki moves to the current template version
 ```
 
 ## Checks (optional)
