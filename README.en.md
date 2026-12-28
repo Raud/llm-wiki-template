@@ -1,7 +1,7 @@
 # llm-wiki-template
 
 > **This is an example branch.** The same template, initialized for the domain "book notes": book excerpts in `raw/`, four
-> pages with real citations, filled registries, a green `lint`. The template without a domain lives in `main`; the second
+> pages with real citations and subject tags, filled registries, a green `lint`. The template without a domain lives in `main`; the second
 > example, company IT infrastructure, is in `example/it-infra`. Change anything here: this is a demonstration, not a base.
 >
 > **All data is invented.** The book «Тихий час», its author, publisher and every quote do not exist: the content is made

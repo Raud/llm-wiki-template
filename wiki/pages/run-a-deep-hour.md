@@ -1,6 +1,7 @@
 ---
 template: howto
 status: active
+tags: [deep-hour]
 ---
 
 # Как провести глубокий час

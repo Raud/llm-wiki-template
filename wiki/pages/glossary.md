@@ -1,6 +1,7 @@
 ---
 template: glossary
 status: active
+tags: [deep-hour]
 ---
 
 # Glossary

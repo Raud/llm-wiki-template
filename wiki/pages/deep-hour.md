@@ -1,6 +1,7 @@
 ---
 template: concept
 status: active
+tags: [deep-hour]
 ---
 
 # Глубокий час
