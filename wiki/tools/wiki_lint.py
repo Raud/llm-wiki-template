@@ -44,6 +44,8 @@ PLACEHOLDER_RE = re.compile(r"<[^<>\n]*>")
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)")
 TAG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SERVICE_TAG = "meta"
+TEMPLATE_VERSION = "1.1.0"
+VERSION_MARKER_RE = re.compile(r"<!--\s*template-version:\s*([0-9]+(?:\.[0-9]+)*)\s*-->")
 BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 FILE_CITATION_RE = re.compile(r"(?<![\w:/.-])([A-Za-z0-9_][A-Za-z0-9_./-]*:\d+(?:-\d+)?)")
 CITATION_LIKE_RE = re.compile(
@@ -434,6 +436,123 @@ def build_tag_stats(pages):
         "singleton_tags": sorted(tag for tag, paths in by_tag.items() if len(paths) == 1),
         "untagged_pages": sorted(untagged),
     }
+
+
+def version_key(value):
+    """Compare dotted numeric versions without external dependencies."""
+    parts = [int(part) for part in str(value).strip().split(".")]
+    while len(parts) < 3:
+        parts.append(0)
+    return tuple(parts)
+
+
+def check_template_version(findings):
+    path = REPO_ROOT / "AGENTS.md"
+    if not path.exists():
+        findings.warning(
+            "agents-missing",
+            "AGENTS.md not found; cannot check the template version",
+            "AGENTS.md",
+        )
+        return
+    text = path.read_text(encoding="utf-8")
+    match = VERSION_MARKER_RE.search(text)
+    if not match:
+        findings.warning(
+            "template-version-missing",
+            "AGENTS.md has no template-version marker; read UPGRADE.md and migrate the wiki",
+            "AGENTS.md",
+        )
+        return
+    wiki_version = match.group(1)
+    try:
+        wiki_key = version_key(wiki_version)
+        tools_key = version_key(TEMPLATE_VERSION)
+    except ValueError:
+        findings.warning(
+            "template-version-invalid",
+            "AGENTS.md has an invalid template-version marker: %s" % wiki_version,
+            "AGENTS.md",
+        )
+        return
+    if wiki_key < tools_key:
+        findings.warning(
+            "template-version-old",
+            "wiki template version %s is older than tools version %s; read UPGRADE.md"
+            % (wiki_version, TEMPLATE_VERSION),
+            "AGENTS.md",
+        )
+    elif wiki_key > tools_key:
+        findings.warning(
+            "template-tools-old",
+            "wiki template version %s is newer than tools version %s; update wiki/tools from the template"
+            % (wiki_version, TEMPLATE_VERSION),
+            "AGENTS.md",
+        )
+
+
+def service_files():
+    """List the support files that the service map is expected to link."""
+    files = []
+    agents = WIKI_DIR / "agents"
+    if agents.is_dir():
+        files.extend(agents.rglob("*.md"))
+    templates = WIKI_DIR / "templates"
+    if templates.is_dir():
+        files.extend(templates.glob("*.template.md"))
+    tools = WIKI_DIR / "tools"
+    if tools.is_dir():
+        for path in tools.rglob("*"):
+            if not path.is_file():
+                continue
+            relative_parts = path.relative_to(tools).parts
+            if any(part.startswith(".") or part == "__pycache__" for part in relative_parts):
+                continue
+            if path.suffix == ".pyc":
+                continue
+            files.append(path)
+    return sorted(path.resolve() for path in files)
+
+
+def check_system_map(findings):
+    path = WIKI_DIR / "SYSTEM.md"
+    if not path.exists():
+        findings.warning(
+            "system-map-missing",
+            "wiki/SYSTEM.md is missing; copy it from the template and link this wiki's service files (see UPGRADE.md)",
+            "wiki/SYSTEM.md",
+        )
+        return
+    text = path.read_text(encoding="utf-8")
+    front, _, _ = parse_front_matter(text)
+    if SERVICE_TAG not in page_tags(front):
+        findings.warning(
+            "system-map-no-meta",
+            "wiki/SYSTEM.md must carry 'tags: [meta]'",
+            "wiki/SYSTEM.md",
+        )
+    linked = set()
+    for target in MD_LINK_RE.findall(text):
+        if target.startswith(("http://", "https://", "#", "mailto:")):
+            continue
+        target_path = target.split("#")[0]
+        if not target_path:
+            continue
+        resolved = (path.parent / target_path).resolve()
+        linked.add(resolved)
+        if not resolved.exists():
+            findings.warning(
+                "system-map-broken-link",
+                "wiki/SYSTEM.md links to a missing file: %s" % target,
+                "wiki/SYSTEM.md",
+            )
+    for service_file in service_files():
+        if service_file not in linked:
+            findings.warning(
+                "system-map-incomplete",
+                "service file is not linked from wiki/SYSTEM.md: %s" % rel(service_file),
+                rel(service_file),
+            )
 
 
 def check_pages(pages, templates, findings, config):
@@ -1026,6 +1145,9 @@ def main(argv=None):
         print_human(report, args.quiet)
         return 2
 
+    check_template_version(findings)
+    check_system_map(findings)
+
     policy = config.get("external_subject")
     if policy is not None and policy not in EXTERNAL_SUBJECT_POLICIES:
         findings.error(
@@ -1078,7 +1200,7 @@ def main(argv=None):
         "warnings": len(findings.warnings),
         "template_suggestions": len(findings.suggestions),
     }
-    summary = "Wiki lint completed: structure, citations, index integrity, singletons, source queue, template gaps, and tag usage were checked."
+    summary = "Wiki lint completed: structure, citations, index integrity, singletons, source queue, template gaps, tag usage, template version, and service map were checked."
     report = build_report(
         findings,
         config,

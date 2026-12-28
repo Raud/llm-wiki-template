@@ -1,5 +1,7 @@
 # AGENTS.md — Wiki Operating Contract
 
+<!-- template-version: 1.1.0 -->
+
 This file is the domain-agnostic contract for this wiki. It never changes per domain.
 
 **Read `wiki/PROFILE.md` first.** It defines the domain: purpose, readers, source kinds, citation schemes,
@@ -338,7 +340,7 @@ on PATH can be a Microsoft Store stub, so the interpreter is probed rather than 
 in exactly one place).
 
 ```
-wiki lint                     read-only — structure, citations, index integrity, singletons, source queue, template gaps, tag summary
+wiki lint                     read-only — structure, citations, index integrity, singletons, source queue, template gaps, tag summary, template version, service map
 wiki norm -w <targets>        mutating — canonicalize *.jsonl registries to one record per line
 wiki norm --check <targets>   read-only — exit 1 if any registry is not canonical
 ```
@@ -352,6 +354,11 @@ wiki norm --check <targets>   read-only — exit 1 if any registry is not canoni
 Configuration is read from `PROFILE.md` and from the template front-matter — the tools hardcode nothing about this
 domain. Lint output goes to `wiki/logs/lint-report.json`; its `tag_stats` section lists pages per tag, singleton tags
 and untagged pages, so the emergent subjects can be inspected without a separate graph tool.
+
+`wiki lint` also compares the `template-version` marker at the top of this file with the version shipped by the tools,
+and checks `wiki/SYSTEM.md`: it must exist, carry the `meta` tag, have no broken links, and link every service file
+under `wiki/agents/`, `wiki/templates/` and `wiki/tools/` (generated caches excluded). When the wiki lags the tools,
+follow `UPGRADE.md`.
 
 **Lint is optional.** The wiki must remain fully usable with an agent and markdown alone. If Python is missing, `lint`
 prints a message and exits 0; `norm` fails loudly, because it genuinely cannot work without Python.
