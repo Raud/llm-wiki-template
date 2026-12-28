@@ -1,6 +1,6 @@
 # Upgrading an existing wiki
 
-Current template version: **1.1.2**.
+Current template version: **1.1.3**.
 
 This file is for wikis created from an older copy of the template. A wiki initialized from the current template is
 already current and needs none of this.
@@ -119,6 +119,24 @@ Steps:
    the template baseline. Review each file: keep intentional patches, remove ones now covered by the template, or
    move a generally useful patch upstream. Expected version marker is 1.1.2.
 
+## 1.1.2 → 1.1.3 — line-ending-independent kernel hashes and self-lint tests
+
+Fixes a false `kernel-local-modification` warning for files that Git checks out with CRLF (notably
+`wiki/tools/wiki.cmd`).
+
+- Kernel hashes now normalize CRLF to LF for text files before hashing. A CRLF checkout on Windows and an LF checkout
+  elsewhere produce the same hash.
+- The template gains self-lint tests under `tests/` and a GitHub Actions workflow that runs them on Linux and Windows.
+- The manifest is regenerated with the normalized hashing rule.
+
+Steps:
+
+1. Copy `wiki/tools/wiki_lint.py`, `wiki/tools/TEMPLATE_MANIFEST.json`, and `AGENTS.md` (version marker 1.1.3) from
+   the current template. The manifest is now correct for either checkout ending.
+2. Keep local patches and review `kernel-local-modification` warnings as before. If you had worked around the
+   `wiki.cmd` warning in a local script, remove the workaround after updating.
+3. Run `wiki lint`; the false `wiki.cmd` warning should disappear. Expected version marker is 1.1.3.
+
 ## For template maintainers
 
 When releasing a template version:
@@ -130,3 +148,5 @@ When releasing a template version:
 4. Refresh `wiki/tools/TEMPLATE_MANIFEST.json`: bump `template_version` and recompute the SHA-256 hashes of the
    kernel files (the manifest does not hash itself). Run `wiki lint` on the template; it should report no kernel
    warnings.
+5. Run `python -m unittest discover -s tests -v`. The tests simulate a CRLF checkout, detect a local kernel patch,
+   and require the version marker, lint constant, and manifest to agree.

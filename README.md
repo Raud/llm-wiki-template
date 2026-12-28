@@ -205,6 +205,9 @@ UPGRADE.md               обновление старой вики до тек�
 `norm` принимает файлы или папки, поэтому команда одинакова в любой оболочке: PowerShell не раскрывает `*.jsonl` для
 внешних программ.
 
+Тесты самого шаблона (включая self-lint с CRLF-переводами строк):
+`python -m unittest discover -s tests -v`. Их также запускает GitHub Actions на Linux и Windows.
+
 ## License
 
 [MIT-0](LICENSE) — no attribution required. A template must not put a legal to-do in front of every copy of itself, and
