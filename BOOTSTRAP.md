@@ -106,6 +106,10 @@ Rewrite `wiki/PROFILE.md`:
 
    Append the matching event to `wiki/logs/agent.log.jsonl`.
 
+6. **Tags stay emergent.** Do not ask the user for a list of subjects or a tag vocabulary, and do not pre-create tags.
+   `tags` are optional page metadata (`AGENTS.md` §5); they appear and are backfilled as subjects recur. The default
+   grouping of `wiki/index.md` still follows the template palette.
+
 Do **not** pre-create empty `concept` / `howto` / `reference` pages. Pages are created when there is something real to
 put in them.
 

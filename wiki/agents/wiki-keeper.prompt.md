@@ -46,9 +46,15 @@ Run `wiki lint` (Windows: `wiki\tools\wiki.cmd lint`; POSIX: `./wiki/tools/wiki.
 - One-line summaries still describe the page accurately — rewrite stale ones.
 - Grouping and ordering in `index.md` reflect how the wiki is actually read, not the order pages were created.
 
-## Phase 4 — Cross-links and change logs
+## Phase 4 — Cross-links, tags and change logs
 
 - Verify internal links resolve. Suggest links where related pages reference each other but do not link.
+- Review `tag_stats` in the lint report: it shows pages per tag, singleton tags, and untagged pages. Treat tags as an
+  evolving folksonomy, not a taxonomy fixed at bootstrap. Reuse existing subject tags; propose merges or renames for
+  synonyms; backfill a tag across earlier pages once a subject has clearly formed. Do not require a tag on every page,
+  do not invent a tag for a one-off attribute, and never use `meta` on a page.
+- Keep the links in `wiki/SYSTEM.md` current when service files, templates, prompts, tools, or executables are added or
+  removed.
 - Check that significant events in `wiki/log.md` have matching `Change Log` entries on the affected pages.
 - Flag pages with `status: draft` that have not changed in a long time, and pages whose `Sources` no longer cite
   anything that exists.

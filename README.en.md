@@ -87,6 +87,17 @@ Every line in `Facts` opens in the source file — you can check it yourself. Yo
 `Notes` and are never passed off as fact. That is the whole trick: **fact and opinion never share a section**, which is
 what makes a citation worth anything.
 
+## Tags
+
+Pages may carry an optional `tags:` list in front-matter. These are subject labels, not another template classification
+and not evidence: they exist so you can see what topics the wiki is made of. No tag vocabulary is set at initialization —
+topics emerge as the work grows. The agent reuses existing tags and, once a topic has formed across several pages, may
+add its tag to earlier pages too. A tag should name a recurring subject, not a one-off attribute; `meta` is reserved for
+the service layer.
+
+The template's service files — page templates, prompts, tools and scripts — are linked from `wiki/SYSTEM.md`, marked
+with `meta`. It is not a knowledge page but a map of what lives where.
+
 ## Why this is not Notion or Confluence
 
 The short answer: **not a replacement, a different genre.** Notion, Confluence and Obsidian are places where a human
@@ -115,11 +126,11 @@ the linter sees to it that the second has not drifted over time.
 You can build very different knowledge bases from this template. Here are two: they share the same kernel, and only one
 file changes per domain — `wiki/PROFILE.md`.
 
-- [`example/books`](https://github.com/Raud/llm-wiki-template/tree/example/books) — notes on a book: 2 sources, 4 pages,
-  22 facts, `external_subject: ask` (book spoilers), `file` + `url` citation schemes.
+- [`example/books`](https://github.com/Raud/llm-wiki-template/tree/example/books) — notes on a book: 2 sources, 4 pages
+  with subject tags, 22 facts, `external_subject: ask` (book spoilers), `file` + `url` citation schemes.
 - [`example/it-infra`](https://github.com/Raud/llm-wiki-template/tree/example/it-infra) — company infrastructure:
-  4 sources, 5 pages, 34 facts, a **marked conflict** between two editions of a runbook, `external_subject: forbidden`,
-  `file` + `note` schemes.
+  4 sources, 5 pages with subject tags, 34 facts, a **marked conflict** between two editions of a runbook,
+  `external_subject: forbidden`, `file` + `note` schemes.
 
 ## How to start
 
@@ -140,6 +151,7 @@ After that the loop is simple: drop a source into `raw/` → "ingest this" → a
 raw/                     immutable sources — the evidence
 scratch/                 transient working documents — never cited, never counted as knowledge
 wiki/PROFILE.md          domain profile — the only domain-specific file
+wiki/SYSTEM.md           map of the template's service files (not a page)
 wiki/pages/              pages (flat)
 wiki/templates/          page templates (concept, howto, reference, open-questions, glossary)
 wiki/index/              registries: facts, sources, compaction decisions (one record per line)
