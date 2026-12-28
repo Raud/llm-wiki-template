@@ -150,6 +150,11 @@ pointing at `UPGRADE.md`; a wiki newer than its tools gets a warning to update `
 file under `wiki/agents/` (`*.md`), `wiki/templates/` (`*.template.md`) and `wiki/tools/` (hidden files and generated
 caches excluded). Missing or unlinked files are warnings.
 
+**Kernel baseline** — `wiki/tools/TEMPLATE_MANIFEST.json` records the template version and SHA-256 hashes of the
+kernel files (contract, bootstrap, prompts, tools and their README; not documentation, `SYSTEM.md`, templates, or
+executables). Lint reports `kernel-local-modification`, `kernel-file-missing`, and manifest version/shape problems as
+warnings. A local patch is a reviewable exception, not something the tool should overwrite.
+
 ## What `lint` deliberately does not do
 
 It cannot tell whether a claim *should* have a citation. Enforcing "every atomic claim is cited" is the agent's job,

@@ -167,6 +167,10 @@ Do not copy the whole template over a live wiki: bring in only the kernel files 
 not overwrite `wiki/PROFILE.md`, pages, `raw/`, registries, templates, or domain scripts. A wiki created from the
 current template is already current.
 
+The kernel is not necessarily "clean" either: a wiki may carry deliberate local patches. Compare a kernel file with
+its current contents before replacing it. From version 1.1.2, lint sees such differences through
+`wiki/tools/TEMPLATE_MANIFEST.json` and warns with `kernel-local-modification`.
+
 ## What lives where
 
 ```

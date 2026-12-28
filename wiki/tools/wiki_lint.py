@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 import re
 import sys
@@ -44,7 +45,7 @@ PLACEHOLDER_RE = re.compile(r"<[^<>\n]*>")
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)")
 TAG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SERVICE_TAG = "meta"
-TEMPLATE_VERSION = "1.1.1"
+TEMPLATE_VERSION = "1.1.2"
 VERSION_MARKER_RE = re.compile(r"<!--\s*template-version:\s*([0-9]+(?:\.[0-9]+)*)\s*-->")
 BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 FILE_CITATION_RE = re.compile(r"(?<![\w:/.-])([A-Za-z0-9_][A-Za-z0-9_./-]*:\d+(?:-\d+)?)")
@@ -552,6 +553,73 @@ def check_system_map(findings):
                 "system-map-incomplete",
                 "service file is not linked from wiki/SYSTEM.md: %s" % rel(service_file),
                 rel(service_file),
+            )
+
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def check_kernel_manifest(findings):
+    path = WIKI_DIR / "tools" / "TEMPLATE_MANIFEST.json"
+    if not path.exists():
+        findings.warning(
+            "kernel-manifest-missing",
+            "wiki/tools/TEMPLATE_MANIFEST.json is missing; local patches to kernel files cannot be detected (see UPGRADE.md)",
+            "wiki/tools/TEMPLATE_MANIFEST.json",
+        )
+        return
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        findings.warning(
+            "kernel-manifest-invalid",
+            "wiki/tools/TEMPLATE_MANIFEST.json is not valid JSON",
+            "wiki/tools/TEMPLATE_MANIFEST.json",
+        )
+        return
+    version = data.get("template_version") if isinstance(data, dict) else None
+    kernel = data.get("kernel") if isinstance(data, dict) else None
+    if not isinstance(version, str) or not isinstance(kernel, dict):
+        findings.warning(
+            "kernel-manifest-invalid",
+            "wiki/tools/TEMPLATE_MANIFEST.json needs template_version and a kernel hash map",
+            "wiki/tools/TEMPLATE_MANIFEST.json",
+        )
+        return
+    if version != TEMPLATE_VERSION:
+        findings.warning(
+            "kernel-manifest-version",
+            "kernel manifest version %s does not match tools version %s; update the manifest with the template"
+            % (version, TEMPLATE_VERSION),
+            "wiki/tools/TEMPLATE_MANIFEST.json",
+        )
+    for rel_path, expected in sorted(kernel.items()):
+        if not isinstance(rel_path, str) or not isinstance(expected, str):
+            findings.warning(
+                "kernel-manifest-invalid",
+                "wiki/tools/TEMPLATE_MANIFEST.json contains a non-string kernel entry",
+                "wiki/tools/TEMPLATE_MANIFEST.json",
+            )
+            continue
+        target = REPO_ROOT / rel_path
+        if not target.exists():
+            findings.warning(
+                "kernel-file-missing",
+                "kernel file from the manifest is missing: %s" % rel_path,
+                rel_path,
+            )
+            continue
+        if file_sha256(target) != expected:
+            findings.warning(
+                "kernel-local-modification",
+                "kernel file differs from the template baseline: %s (local patch or partial upgrade; inspect before overwriting)"
+                % rel_path,
+                rel_path,
             )
 
 
@@ -1155,6 +1223,7 @@ def main(argv=None):
 
     check_template_version(findings)
     check_system_map(findings)
+    check_kernel_manifest(findings)
 
     policy = config.get("external_subject")
     if policy is not None and policy not in EXTERNAL_SUBJECT_POLICIES:
@@ -1208,7 +1277,7 @@ def main(argv=None):
         "warnings": len(findings.warnings),
         "template_suggestions": len(findings.suggestions),
     }
-    summary = "Wiki lint completed: structure, citations, index integrity, singletons, source queue, template gaps, tag usage, template version, and service map were checked."
+    summary = "Wiki lint completed: structure, citations, index integrity, singletons, source queue, template gaps, tag usage, template version, service map, and kernel baseline were checked."
     report = build_report(
         findings,
         config,
