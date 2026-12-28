@@ -6,7 +6,7 @@ Dependency-free (Python 3.9+, standard library only). Everything domain-specific
 `wiki/templates/*.template.md`, so this tool hardcodes no domain.
 
 Usage:
-    python wiki_lint.py [--quiet] [--no-log]
+    python wiki_lint.py [--quiet] [--log]
 
 Exit codes:
     0 - clean, or the wiki is not initialized yet
@@ -44,7 +44,7 @@ PLACEHOLDER_RE = re.compile(r"<[^<>\n]*>")
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)")
 TAG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SERVICE_TAG = "meta"
-TEMPLATE_VERSION = "1.1.0"
+TEMPLATE_VERSION = "1.1.1"
 VERSION_MARKER_RE = re.compile(r"<!--\s*template-version:\s*([0-9]+(?:\.[0-9]+)*)\s*-->")
 BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 FILE_CITATION_RE = re.compile(r"(?<![\w:/.-])([A-Za-z0-9_][A-Za-z0-9_./-]*:\d+(?:-\d+)?)")
@@ -614,6 +614,13 @@ def check_pages(pages, templates, findings, config):
             line = heading_line + page["front_lines"]
             by_name.setdefault(section_name, []).append((section_text, line))
 
+            if (
+                section_name in template["declared_sections"]
+                and section_name not in template["required"]
+                and section_has_content(section_text)
+            ):
+                nonempty[name][section_name] = nonempty[name].get(section_name, 0) + 1
+
             if section_name in template["declared_sections"] or section_name in reserved:
                 pass
             else:
@@ -1134,7 +1141,8 @@ def print_human(report, quiet=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Structural lint for a wiki-template wiki.")
     parser.add_argument("--quiet", action="store_true", help="write the report without printing a summary")
-    parser.add_argument("--no-log", action="store_true", help="do not append an event to logs/agent.log.jsonl")
+    parser.add_argument("--log", action="store_true", help="append an event to logs/agent.log.jsonl (off by default)")
+    parser.add_argument("--no-log", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 
     findings = Findings()
@@ -1211,7 +1219,7 @@ def main(argv=None):
         tag_stats,
     )
     write_report(report)
-    if not args.no_log:
+    if args.log and not args.no_log:
         append_agent_log(report, metrics)
     print_human(report, args.quiet)
     return 1 if findings.errors else 0

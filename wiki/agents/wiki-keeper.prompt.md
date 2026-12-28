@@ -31,8 +31,8 @@ Read `AGENTS.md`, then `wiki/PROFILE.md`, then `wiki/index.md`. Read the front-m
 
 ## Phase 2 — Structural health
 
-Run `wiki lint` (Windows: `wiki\tools\wiki.cmd lint`; POSIX: `./wiki/tools/wiki.sh lint`), then read
-`wiki/logs/lint-report.json`.
+Run `wiki lint` (Windows: `wiki\tools\wiki.cmd lint`; POSIX: `./wiki/tools/wiki.sh lint`; read-only — pass `--log`
+only when an audit event in `wiki/logs/agent.log.jsonl` is wanted), then read `wiki/logs/lint-report.json`.
 
 - Fix **errors** first, then **warnings**.
 - When the report has a template-version or service-map warning, read `UPGRADE.md` and follow the migration section
