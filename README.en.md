@@ -201,6 +201,9 @@ from the index. Python 3.9+, no dependencies.
 `norm` takes files or directories, so the command is the same in any shell: PowerShell does not expand `*.jsonl` for
 external programs.
 
+Template self-tests (including a CRLF-checkout self-lint):
+`python -m unittest discover -s tests -v`. GitHub Actions runs them on Linux and Windows too.
+
 ## License
 
 [MIT-0](LICENSE) — no attribution required. A template must not put a legal to-do in front of every copy of itself, and

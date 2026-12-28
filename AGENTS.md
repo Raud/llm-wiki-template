@@ -1,6 +1,6 @@
 # AGENTS.md — Wiki Operating Contract
 
-<!-- template-version: 1.1.2 -->
+<!-- template-version: 1.1.3 -->
 
 This file is the domain-agnostic contract for this wiki. It never changes per domain.
 
