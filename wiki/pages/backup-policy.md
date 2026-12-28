@@ -1,6 +1,7 @@
 ---
 template: concept
 status: active
+tags: [backup]
 ---
 
 # Политика резервного копирования

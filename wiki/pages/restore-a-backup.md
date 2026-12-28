@@ -1,6 +1,7 @@
 ---
 template: howto
 status: active
+tags: [backup]
 ---
 
 # Как восстановить из бэкапа

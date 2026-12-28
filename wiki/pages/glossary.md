@@ -1,6 +1,7 @@
 ---
 template: glossary
 status: active
+tags: [backup, servers]
 ---
 
 # Glossary

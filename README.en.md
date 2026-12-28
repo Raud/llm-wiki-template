@@ -1,7 +1,7 @@
 # llm-wiki-template
 
 > **This is an example branch.** The same template, initialized for the domain "company IT infrastructure": an incident chat
-> excerpt, two editions of a runbook, an inventory export, five pages and 34 cited facts, a green `lint`. The second example
+> excerpt, two editions of a runbook, an inventory export, five pages with subject tags and 34 cited facts, a green `lint`. The second example
 > built on the same kernel is `example/books` (book notes); the template without a domain lives in `main`. Change anything.
 >
 > **All data is invented.** The company «Северный Ветер», its servers, chat and runbooks do not exist: addresses, ports and

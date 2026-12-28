@@ -1,6 +1,7 @@
 ---
 template: open-questions
 status: active
+tags: [backup, servers]
 ---
 
 # Open Questions

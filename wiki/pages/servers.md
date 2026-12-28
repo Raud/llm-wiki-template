@@ -1,6 +1,7 @@
 ---
 template: reference
 status: active
+tags: [servers]
 ---
 
 # Серверы
