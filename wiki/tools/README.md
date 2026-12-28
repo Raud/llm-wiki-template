@@ -134,6 +134,10 @@ in `template_suggestions`; surfacing them to the user is the keeper's job, not t
 **Reserved sections** — sections listed in `reserved_sections` (by default `Source Excerpt`) are part of the
 compaction mechanism and never count as template gaps.
 
+**Tags** — page front-matter `tags` are collected into the report's `tag_stats`: pages per tag (largest first),
+singleton tags, and untagged pages. Malformed tag values and the reserved `meta` tag on a page are warnings. Tags are
+advisory navigation metadata: the tool never requires a page to have one and never invents a subject vocabulary.
+
 ## What `lint` deliberately does not do
 
 It cannot tell whether a claim *should* have a citation. Enforcing "every atomic claim is cited" is the agent's job,

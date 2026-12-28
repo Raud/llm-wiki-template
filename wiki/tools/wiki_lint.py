@@ -42,6 +42,8 @@ SECTION_RE = re.compile(r"^##[ \t]+(.+?)[ \t]*$", re.MULTILINE)
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 PLACEHOLDER_RE = re.compile(r"<[^<>\n]*>")
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)")
+TAG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SERVICE_TAG = "meta"
 BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 FILE_CITATION_RE = re.compile(r"(?<![\w:/.-])([A-Za-z0-9_][A-Za-z0-9_./-]*:\d+(?:-\d+)?)")
 CITATION_LIKE_RE = re.compile(
@@ -362,6 +364,76 @@ def load_pages(findings, config):
             }
         )
     return pages
+
+
+def page_tags(front):
+    """Return the page's tags as a de-duplicated list of strings."""
+    if not isinstance(front, dict):
+        return []
+    raw = front.get("tags")
+    if raw is None or raw == "":
+        return []
+    if isinstance(raw, str):
+        raw = [raw]
+    if not isinstance(raw, list):
+        return []
+    tags = []
+    for item in raw:
+        tag = str(item).strip()
+        if tag and tag not in tags:
+            tags.append(tag)
+    return tags
+
+
+def check_tags(pages, findings):
+    for page in pages:
+        front = page.get("front")
+        if not isinstance(front, dict) or "tags" not in front:
+            continue
+        raw = front.get("tags")
+        if raw is None or raw == "":
+            continue
+        if not isinstance(raw, list):
+            findings.warning(
+                "tags-not-list",
+                "tags should be an inline list: [subject, ...]",
+                page["rel"],
+            )
+        for tag in page_tags(front):
+            if not TAG_RE.match(tag):
+                findings.warning(
+                    "bad-tag-format",
+                    "tag '%s' is not a lowercase hyphenated slug" % tag,
+                    page["rel"],
+                )
+            if tag == SERVICE_TAG:
+                findings.warning(
+                    "reserved-tag",
+                    "'meta' is reserved for the service layer and is not a page tag",
+                    page["rel"],
+                )
+
+
+def build_tag_stats(pages):
+    """Summarize page tags for the report, largest subjects first."""
+    by_tag = {}
+    untagged = []
+    for page in pages:
+        tags = page_tags(page.get("front"))
+        if not tags:
+            untagged.append(page["rel"])
+        for tag in tags:
+            by_tag.setdefault(tag, []).append(page["rel"])
+    items = [
+        {"tag": tag, "count": len(paths), "pages": sorted(paths)}
+        for tag, paths in by_tag.items()
+    ]
+    items.sort(key=lambda item: (-item["count"], item["tag"]))
+    return {
+        "by_tag": items,
+        "singleton_tags": sorted(tag for tag, paths in by_tag.items() if len(paths) == 1),
+        "untagged_pages": sorted(untagged),
+    }
 
 
 def check_pages(pages, templates, findings, config):
@@ -846,7 +918,7 @@ def check_decisions(findings, config):
     return total
 
 
-def build_report(findings, config, status, metrics, checked_paths, summary):
+def build_report(findings, config, status, metrics, checked_paths, summary, tag_stats=None):
     return {
         "ts": utcnow(),
         "status": status,
@@ -854,6 +926,11 @@ def build_report(findings, config, status, metrics, checked_paths, summary):
         "warnings": findings.warnings,
         "template_suggestions": findings.suggestions,
         "source_queue": findings.queue,
+        "tag_stats": tag_stats if tag_stats is not None else {
+            "by_tag": [],
+            "singleton_tags": [],
+            "untagged_pages": [],
+        },
         "metrics": metrics,
         "checked_paths": checked_paths,
         "summary": summary,
@@ -910,6 +987,12 @@ def print_human(report, quiet=False):
             metrics.get("warnings", 0),
         )
     )
+    by_tag = (report.get("tag_stats") or {}).get("by_tag") or []
+    if by_tag:
+        print(
+            "  tags: "
+            + ", ".join("%s (%s)" % (item["tag"], item["count"]) for item in by_tag[:8])
+        )
     for item in report["errors"]:
         location = item.get("path", "")
         if item.get("line"):
@@ -976,6 +1059,8 @@ def main(argv=None):
     templates = load_templates(findings, config)
     pages = load_pages(findings, config)
     check_pages(pages, templates, findings, config)
+    check_tags(pages, findings)
+    tag_stats = build_tag_stats(pages)
     check_index_md(pages, findings)
     facts = check_index_jsonl(pages, findings, config)
     sources, queue = check_sources(findings, config)
@@ -993,7 +1078,7 @@ def main(argv=None):
         "warnings": len(findings.warnings),
         "template_suggestions": len(findings.suggestions),
     }
-    summary = "Wiki lint completed: structure, citations, index integrity, singletons, source queue, and template gaps were checked."
+    summary = "Wiki lint completed: structure, citations, index integrity, singletons, source queue, template gaps, and tag usage were checked."
     report = build_report(
         findings,
         config,
@@ -1001,6 +1086,7 @@ def main(argv=None):
         metrics,
         ["wiki/PROFILE.md", "wiki/templates", "wiki/pages", "wiki/index.md", "wiki/index/index.jsonl", "wiki/index/sources.jsonl", "wiki/index/decisions.jsonl"],
         summary,
+        tag_stats,
     )
     write_report(report)
     if not args.no_log:

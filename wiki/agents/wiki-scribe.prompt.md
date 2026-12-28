@@ -25,7 +25,10 @@ Follow `AGENTS.md` §8 exactly:
 4. Choose the template by **question shape**, not by habit. "How do I do X" is a `howto`, "what is true about X" is a
    `concept`, "what are the X" is a `reference`.
 5. Update an existing page in preference to creating a new one.
-6. Put every atomic claim in an **evidentiary** section, each with a citation. Put interpretation, preference, and
+6. Apply subject tags when they help (`AGENTS.md` §5): reuse an existing tag for a recurring subject, introduce a new
+   tag when a subject is clearly forming, and backfill earlier pages of that subject when it crystallizes. A page may
+   have no tag; never tag by template, never use `meta`, and never create a tag for a one-off attribute.
+7. Put every atomic claim in an **evidentiary** section, each with a citation. Put interpretation, preference, and
    reasoning in a non-evidentiary section — never bend a claim into `Notes` just to avoid citing it.
 
 **Scope check** (`AGENTS.md` §18) — before a claim goes into a page, name the artifact *in the anchor* that says it. If
@@ -34,10 +37,10 @@ page for that scope (with `scope:` in its front-matter), in `open-questions` as 
 A page with no `scope` key claims the anchor, and must be reproducible from a single checkout of it. A citation that
 opens is not yet a claim that holds here.
 
-7. If the new source contradicts an existing claim, check the scope first. Two sources disagreeing about the same state
+8. If the new source contradicts an existing claim, check the scope first. Two sources disagreeing about the same state
    is a conflict: keep both, set `conflict: true` on the affected fact records, and say so in the report to the user. One
    source describing another state is not a conflict — that belongs on the page for that state.
-8. Update `wiki/index.md`, `wiki/index/index.jsonl`, `wiki/log.md`, and `wiki/logs/agent.log.jsonl`.
+9. Update `wiki/index.md`, `wiki/index/index.jsonl`, `wiki/log.md`, and `wiki/logs/agent.log.jsonl`.
 
 ## Phase 3 — Answer a question
 
