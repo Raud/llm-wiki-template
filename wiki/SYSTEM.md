@@ -43,6 +43,8 @@ knowledge pages.
 - [wiki_lint.py](tools/wiki_lint.py) — read-only checker; its report includes `tag_stats`.
 - [wiki_norm.py](tools/wiki_norm.py) — registry formatter.
 - [wiki_jsonl.py](tools/wiki_jsonl.py) — the shared canonical JSONL definition.
+- [TEMPLATE_MANIFEST.json](tools/TEMPLATE_MANIFEST.json) — SHA-256 baseline of the kernel files for local-patch
+  detection.
 
 Domain executable files live under `wiki/tools/executables/` when the domain needs them. Add links to them here when
 they are created, so they join this map rather than becoming unlinked attachments.
