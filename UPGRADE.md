@@ -1,6 +1,6 @@
 # Upgrading an existing wiki
 
-Current template version: **1.1.3**.
+Current template version: **1.1.4**.
 
 This file is for wikis created from an older copy of the template. A wiki initialized from the current template is
 already current and needs none of this.
@@ -136,6 +136,24 @@ Steps:
 2. Keep local patches and review `kernel-local-modification` warnings as before. If you had worked around the
    `wiki.cmd` warning in a local script, remove the workaround after updating.
 3. Run `wiki lint`; the false `wiki.cmd` warning should disappear. Expected version marker is 1.1.3.
+
+## 1.1.3 → 1.1.4 — manifest completeness and broader self-lint tests
+
+Closes two review findings; no wiki-content changes.
+
+- `wiki/tools/wiki_lint.py` now checks that the manifest's kernel key set matches the template's expected kernel list.
+  Removing a kernel entry from the manifest can no longer silently hide that file from the baseline check; lint
+  reports `kernel-manifest-incomplete`.
+- The self-lint tests now cover `tag_stats`, `SYSTEM.md` checks, read-only lint by default, `--log`, an incomplete
+  manifest, and the CRLF case.
+
+Steps:
+
+1. Copy `AGENTS.md` (version marker 1.1.4), `wiki/tools/wiki_lint.py`, and
+   `wiki/tools/TEMPLATE_MANIFEST.json` from the current template.
+2. If you maintain a local fork of the lint tool or the manifest, verify the manifest key set matches the kernel list
+   before relying on its findings.
+3. Run `wiki lint`; expected version marker is 1.1.4.
 
 ## For template maintainers
 
