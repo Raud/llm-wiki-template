@@ -46,8 +46,8 @@ knowledge pages.
 - [TEMPLATE_MANIFEST.json](tools/TEMPLATE_MANIFEST.json) — SHA-256 baseline of the kernel files for local-patch
   detection.
 
-Domain executable files live under `wiki/tools/executables/` when the domain needs them. Add links to them here when
-they are created, so they join this map rather than becoming unlinked attachments.
+Domain executable files live under `wiki/tools/executables/` when the domain needs them. Linking them here is
+optional: the map is for visibility, not a lint requirement.
 
 ## Registries and logs
 

@@ -270,6 +270,20 @@ class SelfLintTests(unittest.TestCase):
             self.assertIn("system-map-broken-link", codes)
             self.assertIn("system-map-incomplete", codes)
 
+    def test_domain_executables_are_optional_for_the_service_map(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "wiki"
+            copy_repo(root)
+            executables = root / "wiki" / "tools" / "executables"
+            executables.mkdir()
+            (executables / "domain-script.ps1").write_text("# test\n", encoding="utf-8")
+            result, report = run_lint(root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn(
+                "system-map-incomplete",
+                [item["code"] for item in report["warnings"]],
+            )
+
     def test_tag_stats_are_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "wiki"

@@ -45,7 +45,7 @@ PLACEHOLDER_RE = re.compile(r"<[^<>\n]*>")
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)")
 TAG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SERVICE_TAG = "meta"
-TEMPLATE_VERSION = "1.1.4"
+TEMPLATE_VERSION = "1.1.5"
 VERSION_MARKER_RE = re.compile(r"<!--\s*template-version:\s*([0-9]+(?:\.[0-9]+)*)\s*-->")
 KERNEL_FILES = (
     "AGENTS.md",
@@ -521,6 +521,8 @@ def service_files():
                 continue
             relative_parts = path.relative_to(tools).parts
             if any(part.startswith(".") or part == "__pycache__" for part in relative_parts):
+                continue
+            if relative_parts and relative_parts[0] == "executables":
                 continue
             if path.suffix == ".pyc":
                 continue
