@@ -147,8 +147,9 @@ advisory navigation metadata: the tool never requires a page to have one and nev
 pointing at `UPGRADE.md`; a wiki newer than its tools gets a warning to update `wiki/tools/`.
 
 **Service map** — `wiki/SYSTEM.md` must exist, carry `tags: [meta]`, have no broken relative links, and link every
-file under `wiki/agents/` (`*.md`), `wiki/templates/` (`*.template.md`) and `wiki/tools/` (hidden files and generated
-caches excluded). Missing or unlinked files are warnings.
+file under `wiki/agents/` (`*.md`), `wiki/templates/` (`*.template.md`) and `wiki/tools/` (hidden files, generated
+caches, and domain files under `wiki/tools/executables/` excluded). Linking domain executables is optional; missing
+or unlinked kernel service files are warnings.
 
 **Kernel baseline** — `wiki/tools/TEMPLATE_MANIFEST.json` records the template version and SHA-256 hashes of the
 kernel files (contract, bootstrap, prompts, tools and their README; not documentation, `SYSTEM.md`, templates, or
