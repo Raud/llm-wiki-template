@@ -1,6 +1,6 @@
 # AGENTS.md — Wiki Operating Contract
 
-<!-- template-version: 1.1.4 -->
+<!-- template-version: 1.1.5 -->
 
 This file is the domain-agnostic contract for this wiki. It never changes per domain.
 
@@ -357,8 +357,8 @@ and untagged pages, so the emergent subjects can be inspected without a separate
 
 `wiki lint` also compares the `template-version` marker at the top of this file with the version shipped by the tools,
 and checks `wiki/SYSTEM.md`: it must exist, carry the `meta` tag, have no broken links, and link every service file
-under `wiki/agents/`, `wiki/templates/` and `wiki/tools/` (generated caches excluded). When the wiki lags the tools,
-follow `UPGRADE.md`.
+under `wiki/agents/`, `wiki/templates/` and `wiki/tools/` (generated caches and `wiki/tools/executables/` excluded;
+linking domain executables is optional). When the wiki lags the tools, follow `UPGRADE.md`.
 
 It also compares the kernel files listed in `wiki/tools/TEMPLATE_MANIFEST.json` with their recorded SHA-256 hashes and
 reports local modifications. Those warnings are for review: a deliberate local patch is kept, and moved upstream when

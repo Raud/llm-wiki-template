@@ -1,6 +1,6 @@
 # Upgrading an existing wiki
 
-Current template version: **1.1.4**.
+Current template version: **1.1.5**.
 
 This file is for wikis created from an older copy of the template. A wiki initialized from the current template is
 already current and needs none of this.
@@ -154,6 +154,22 @@ Steps:
 2. If you maintain a local fork of the lint tool or the manifest, verify the manifest key set matches the kernel list
    before relying on its findings.
 3. Run `wiki lint`; expected version marker is 1.1.4.
+
+## 1.1.4 → 1.1.5 — domain executables are optional in the service map
+
+Domain scripts no longer create mandatory map work.
+
+- `wiki/SYSTEM.md` is still checked for the kernel service files under `wiki/agents/`, `wiki/templates/`, and
+  `wiki/tools/`, but files under `wiki/tools/executables/` are excluded from the completeness requirement. Linking a
+  domain executable from the map is allowed and still useful for visibility, but it is optional.
+- No content needs to be removed: existing executable links remain valid.
+
+Steps:
+
+1. Copy `AGENTS.md` (version marker 1.1.5), `wiki/tools/wiki_lint.py`, `wiki/tools/README.md`, and
+   `wiki/tools/TEMPLATE_MANIFEST.json` from the current template. `wiki/SYSTEM.md` is documentation and may be merged
+   for the optional wording.
+2. Run `wiki lint`; expected version marker is 1.1.5. Missing-links warnings for domain executables should disappear.
 
 ## For template maintainers
 

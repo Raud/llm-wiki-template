@@ -1,16 +1,16 @@
 {
-  "template_version": "1.1.4",
+  "template_version": "1.1.5",
   "kernel": {
-    "AGENTS.md": "59e69aca12d55c572beac67471e31d68cfda775b4f14be1c8e1c1e9e6c4f6597",
+    "AGENTS.md": "81e7e9b257178ab3c7dc002236d7a0c3886c3e75ec4a2027dccae6e059d3620c",
     "BOOTSTRAP.md": "14a73b02892a4fbe44046545faed366130e4276ae5184c45f38e7105d8de2c3d",
     "wiki/agents/wiki-keeper.prompt.md": "054785a71f3c5d6a342f273d1131d384bfbc57198df7f78762e7105fd3f1baae",
     "wiki/agents/wiki-scribe.prompt.md": "26dcef22bf6a7954328257b74b1aed892e7e27322ab51e376c695cca11a54b07",
-    "wiki/tools/README.md": "0145662971205302232e1fea21ce106e57975b4d3a9aff894de1fa30449555be",
+    "wiki/tools/README.md": "3ab3d7233a89dba10cc469367ce01c7dd3d19b0c9ddba43571d3a552d95fe18f",
     "wiki/tools/wiki.cmd": "0af817ed83ad4b6f7cc2a23de0fe92bde478089413162f8ac01f432a2150eaa3",
     "wiki/tools/wiki.py": "00bfb74bdad6d0c90a01ee051b97e821e27acb8cd2954a86db37a72ea596212d",
     "wiki/tools/wiki.sh": "027d67533784e115d613f1f166f6942817185de7a2fa25051747144a5814aae6",
     "wiki/tools/wiki_jsonl.py": "d90bd5d92e5040d94eaacafe338845f65bee5229a260698840d71043d8a75151",
-    "wiki/tools/wiki_lint.py": "b31a44139febb29ab7ebce2434f2f8275927773c5aa546d8e2d203753242be31",
+    "wiki/tools/wiki_lint.py": "139964b792f8fd4509a4c7e32d26d36027e04b05180aabef67ae6b4af0b6d79d",
     "wiki/tools/wiki_norm.py": "be7beb66fc5efb0f1e36bccc602f9112ade5539da69f74f7a65e368a0dfbb75a"
   }
 }
