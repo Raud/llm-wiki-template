@@ -45,8 +45,21 @@ PLACEHOLDER_RE = re.compile(r"<[^<>\n]*>")
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)")
 TAG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SERVICE_TAG = "meta"
-TEMPLATE_VERSION = "1.1.3"
+TEMPLATE_VERSION = "1.1.4"
 VERSION_MARKER_RE = re.compile(r"<!--\s*template-version:\s*([0-9]+(?:\.[0-9]+)*)\s*-->")
+KERNEL_FILES = (
+    "AGENTS.md",
+    "BOOTSTRAP.md",
+    "wiki/agents/wiki-keeper.prompt.md",
+    "wiki/agents/wiki-scribe.prompt.md",
+    "wiki/tools/README.md",
+    "wiki/tools/wiki.cmd",
+    "wiki/tools/wiki.py",
+    "wiki/tools/wiki.sh",
+    "wiki/tools/wiki_jsonl.py",
+    "wiki/tools/wiki_lint.py",
+    "wiki/tools/wiki_norm.py",
+)
 BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 FILE_CITATION_RE = re.compile(r"(?<![\w:/.-])([A-Za-z0-9_][A-Za-z0-9_./-]*:\d+(?:-\d+)?)")
 CITATION_LIKE_RE = re.compile(
@@ -596,6 +609,22 @@ def check_kernel_manifest(findings):
             "kernel-manifest-version",
             "kernel manifest version %s does not match tools version %s; update the manifest with the template"
             % (version, TEMPLATE_VERSION),
+            "wiki/tools/TEMPLATE_MANIFEST.json",
+        )
+    expected_files = set(KERNEL_FILES)
+    actual = set(kernel)
+    if expected_files != actual:
+        missing = sorted(expected_files - actual)
+        extra = sorted(actual - expected_files)
+        details = []
+        if missing:
+            details.append("missing: %s" % ", ".join(missing))
+        if extra:
+            details.append("unexpected: %s" % ", ".join(extra))
+        findings.warning(
+            "kernel-manifest-incomplete",
+            "wiki/tools/TEMPLATE_MANIFEST.json kernel list does not match the template (%s)"
+            % "; ".join(details),
             "wiki/tools/TEMPLATE_MANIFEST.json",
         )
     for rel_path, expected in sorted(kernel.items()):
